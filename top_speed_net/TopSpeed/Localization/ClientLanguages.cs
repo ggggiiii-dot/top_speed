@@ -39,6 +39,7 @@ namespace TopSpeed.Localization
     internal static class ClientLanguages
     {
         private const string DefaultCode = "en";
+        private const string ArabicDefaultCode = "ar";
 
         public static IReadOnlyList<ClientLanguage> Load()
         {
@@ -79,7 +80,7 @@ namespace TopSpeed.Localization
             if (match != null)
                 return match.Code;
 
-            return DefaultCode;
+            return ArabicDefaultCode;
         }
 
         public static ClientLanguage? ResolveLanguage(string? languageCode, IReadOnlyList<ClientLanguage>? availableLanguages)
@@ -103,7 +104,7 @@ namespace TopSpeed.Localization
                 }
             }
 
-            var defaultMatch = FindByCode(availableLanguages, DefaultCode);
+            var defaultMatch = FindByCode(availableLanguages, ArabicDefaultCode);
             if (defaultMatch != null)
                 return defaultMatch;
 
@@ -170,4 +171,3 @@ namespace TopSpeed.Localization
         private static string NormalizeCode(string? languageCode) => LanguageCode.Normalize(languageCode);
     }
 }
-
