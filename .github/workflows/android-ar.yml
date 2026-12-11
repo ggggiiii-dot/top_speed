@@ -40,6 +40,12 @@ jobs:
       - name: Assemble Arabic catalog
         run: python3 arabic/assemble.py
 
+      - name: Compile Arabic catalog to .mo
+        run: |
+          cd top_speed_net/languages/client/ar
+          msgfmt --check --output-file=messages.mo messages.po
+          ls -l messages.mo
+
       - name: Install Android workload
         run: dotnet workload install android
 
