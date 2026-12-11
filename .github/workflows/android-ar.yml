@@ -37,6 +37,9 @@ jobs:
           sudo apt-get install -y gettext
           python3 -m pip install --upgrade markdown
 
+      - name: Assemble Arabic catalog
+        run: python3 arabic/assemble.py
+
       - name: Install Android workload
         run: dotnet workload install android
 
