@@ -1,0 +1,98 @@
+name: Android Arabic APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "top_speed_net/languages/client/ar/**"
+
+permissions:
+  contents: write
+
+jobs:
+  android-ar:
+    name: Build Android arm64 (Arabic)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install gettext and python deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gettext
+          python3 -m pip install --upgrade markdown
+
+      - name: Install Android workload
+        run: dotnet workload install android
+
+      - name: Create signing key
+        working-directory: top_speed_net/TopSpeed.Android
+        env:
+          SIGN_PASS: topspeedlocal
+        run: |
+          keytool -genkeypair -v -keystore top_speed.p12 -storetype PKCS12 \
+            -alias top_speed -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$SIGN_PASS" -keypass "$SIGN_PASS" \
+            -dname "CN=Top Speed Arabic, O=Personal, L=Cairo, C=EG"
+          printf '%s' "$SIGN_PASS" > signpass.txt
+
+      - name: Build APK
+        working-directory: top_speed_net
+        run: |
+          dotnet restore TopSpeed.Android/TopSpeed.Android.csproj
+          dotnet publish TopSpeed.Android/TopSpeed.Android.csproj \
+            --configuration Release \
+            --framework net10.0-android \
+            --runtime android-arm64 \
+            -p:AndroidPackageFormat=apk
+
+      - name: Collect APK
+        id: apk
+        working-directory: top_speed_net
+        run: |
+          apk="$(find TopSpeed.Android/bin/Release/net10.0-android -name '*Signed.apk' | head -n 1)"
+          if [ -z "$apk" ]; then
+            apk="$(find TopSpeed.Android/bin/Release/net10.0-android -name '*.apk' ! -name '*unaligned*' | head -n 1)"
+          fi
+          if [ -z "$apk" ]; then
+            echo "No APK produced" >&2
+            exit 1
+          fi
+          echo "found $apk"
+          cp "$apk" ../TopSpeed-android-arm64-ar.apk
+          ls -l ../TopSpeed-android-arm64-ar.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: topspeed-android-arm64-ar
+          path: TopSpeed-android-arm64-ar.apk
+          if-no-files-found: error
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ar-android-${{ github.run_number }}
+          name: Top Speed Remake - Arabic Android build ${{ github.run_number }}
+          body: |
+            Arabic build of Top Speed Remake for Android (arm64, Android 11+).
+
+            - Original project: https://github.com/diamondStar35/top_speed (GPL-3.0)
+            - This fork adds an Arabic translation (top_speed_net/languages/client/ar/messages.po) and sets Arabic as the default interface language.
+            - Built by GitHub Actions in this fork; APK signed with a fork-local keystore.
+          files: TopSpeed-android-arm64-ar.apk
