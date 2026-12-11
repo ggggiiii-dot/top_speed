@@ -8,7 +8,7 @@
     <RootNamespace>TopSpeed.Android</RootNamespace>
     <AssemblyName>TopSpeed.Android</AssemblyName>
     <NoWarn>$(NoWarn);CS0108</NoWarn>
-    <ApplicationId>com.topspeed.game</ApplicationId>
+    <ApplicationId>com.topspeed.ar</ApplicationId>
     <ApplicationVersion>2026041501</ApplicationVersion>
     <ApplicationDisplayVersion>2026.4.15.1</ApplicationDisplayVersion>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">android-arm64</RuntimeIdentifier>
